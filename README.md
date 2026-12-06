@@ -51,6 +51,6 @@ bash <(curl -sSf https://raw.githubusercontent.com/FobyCool/revanced-spotify-mod
 ### On Linux
 ```console
 $ git clone https://github.com/FobyCool/revanced-spotify-module --depth 1
-$ cd revanced-magisk-module
+$ cd revanced-spotify-module
 $ ./build.sh
 ```
