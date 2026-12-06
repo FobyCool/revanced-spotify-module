@@ -69,6 +69,49 @@ until
 do :; done
 cp -f ~/storage/downloads/revanced-magisk-module/config.toml config.toml
 
+SPOTIFY_APK_PATH=""
+if grep -qiE '^[[:space:]]*\[.*spotify.*\]' config.toml; then
+	for candidate in \
+		./spotify.apk \
+		~/storage/downloads/revanced-magisk-module/spotify.apk \
+		~/storage/downloads/spotify.apk \
+		~/storage/downloads/Spotify*.apk; do
+		if [ -f "$candidate" ]; then
+			SPOTIFY_APK_PATH="$candidate"
+			break
+		fi
+	done
+
+	if ask "Provide a local Spotify APK (recommended to avoid APKMirror 403)?"; then
+		while true; do
+			pr "Enter path to Spotify APK (or drag/paste file path, or leave empty to skip):"
+			read -r user_apk || user_apk=""
+			user_apk="${user_apk/#\~/$HOME}"
+			user_apk="${user_apk//\"/}"
+			if [ -z "$user_apk" ]; then
+				SPOTIFY_APK_PATH=""
+				break
+			elif [ -f "$user_apk" ] && unzip -tq "$user_apk" >/dev/null 2>&1; then
+				cp -f "$user_apk" ./spotify.apk
+				SPOTIFY_APK_PATH="$PWD/spotify.apk"
+				break
+			else
+				pr "Invalid path or corrupt APK. Try again or press Enter to skip."
+			fi
+		done
+	elif [ -n "$SPOTIFY_APK_PATH" ] && unzip -tq "$SPOTIFY_APK_PATH" >/dev/null 2>&1; then
+		cp -f "$SPOTIFY_APK_PATH" ./spotify.apk
+		SPOTIFY_APK_PATH="$PWD/spotify.apk"
+	else
+		SPOTIFY_APK_PATH=""
+	fi
+fi
+
+if [ -n "$SPOTIFY_APK_PATH" ]; then
+	export SPOTIFY_APK="$SPOTIFY_APK_PATH"
+	pr "Using Spotify APK: $SPOTIFY_APK"
+
+
 ./build.sh
 
 cd build
