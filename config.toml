@@ -11,5 +11,5 @@ app-name = "Spotify"
 build-mode = "both"
 patches-source = "anddea/revanced-patches"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/spotify-ab/spotify-music-podcasts/"
-archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.spotify.music"
+down-durl = "https://spotify.uptodown.com/android"
 enable-update-checks = true
