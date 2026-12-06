@@ -47,7 +47,7 @@ if [ -d revanced-spotify-module ] || [ -f config.toml ]; then
 	fi
 else
 	pr "Cloning revanced-spotify-module."
-	git clone https://github.com/j-hc/revanced-spotify-module --depth 1
+	git clone https://github.com/FobyCool/revanced-spotify-module --depth 1
 	cd revanced-spotify-module
 	sed -i '/^enabled.*/d; /^\[.*\]/a enabled = false' config.toml
 	grep -q 'revanced-spotify-module' ~/.gitconfig 2>/dev/null ||
