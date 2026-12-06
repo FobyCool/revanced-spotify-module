@@ -5,7 +5,27 @@ CWD=$(pwd)
 TEMP_DIR="temp"
 BIN_DIR="bin"
 BUILD_DIR="build"
-DL_SRCS=("direct" "archive" "apkmirror")
+DL_SRCS=("direct" "archive" "uptodown" "apkmirror")
+```[span_4](start_span)[span_4](end_span)
+
+And in your `config.toml`, make sure the Uptodown key matches what `build_rv` reads (`${dl_p}_dlurl` -> `uptodown-dlurl`, or keep `apkmirror-dlurl` as fallback):
+
+```toml
+enable-module-update = true
+parallel-jobs = 1
+
+[Spotify]
+app-name = "Spotify"
+build-mode = "both"
+patches-source = "anddea/revanced-patches"
+uptodown-dlurl = "https://spotify.uptodown.com/android"
+apkmirror-dlurl = "https://www.apkmirror.com/apk/spotify-ab/spotify-music-and-podcasts/"
+enable-update-checks = true
+```[span_5](start_span)[span_5](end_span)
+
+*(Note: If you also hit `FileNotFoundException` on `extensions/shared.*` during `get_prebuilts`, make sure `REMOVE_RV_INTEGRATIONS_CHECKS` isn't enabled for that patch format, or guard the `extensions/shared.*` block in `utils.sh` when `unzip -l` finds no match[span_6](start_span)[span_6](end_span).)*
+
+Do you want to patch `utils.sh` to guard that `extensions/shared` step as well, or test the `uptodown` fallback first?
 
 if [ "${GH_TOKEN-}" ]; then GH_HEADER="Authorization: token ${GH_TOKEN}"; else GH_HEADER=; fi
 if [ "${GH_REPO-}" ]; then GITHUB_REPOSITORY="${GH_REPO}"; fi
