@@ -62,6 +62,39 @@ gh_dl "${MODULE_TEMPLATE_DIR}/bin/x64/cmpr" "https://github.com/j-hc/cmpr/releas
 
 idx=0
 for table_name in $(toml_get_table_names); do
+		spotify_apk=""
+	if [[ "${table_name,,}" == *spotify* ]]; then
+		spotify_apk="${SPOTIFY_APK:-}"
+		if [ -z "$spotify_apk" ] && [ -f "./spotify.apk" ]; then
+			spotify_apk="$PWD/spotify.apk"
+		fi
+		if [ -z "$spotify_apk" ] && [ -t 0 ]; then
+			read -r -p "Enter path to Spotify APK (or press Enter to use dlurl): " spotify_apk
+		fi
+		if [ -n "$spotify_apk" ]; then
+			spotify_apk="${spotify_apk/#\~/$HOME}"
+			[ -f "$spotify_apk" ] || abort "ERROR: Spotify APK not found at '$spotify_apk'"
+			unzip -tq "$spotify_apk" >/dev/null || abort "ERROR: '$spotify_apk' is not a valid APK/zip archive"
+			app_args[apk]="$spotify_apk"
+			app_args[dl_from]="local"
+		fi
+	fi
+
+	if [ -z "${app_args[dl_from]-}" ]; then
+		for dl_from in "${DL_SRCS[@]}"; do
+			if app_args[${dl_from}_dlurl]=$(toml_get "$t" "${dl_from}-dlurl"); then
+				app_args[${dl_from}_dlurl]=${app_args[${dl_from}_dlurl]%/}
+				app_args[${dl_from}_dlurl]=${app_args[${dl_from}_dlurl]%download}
+				app_args[${dl_from}_dlurl]=${app_args[${dl_from}_dlurl]%/}
+				app_args[dl_from]=${dl_from}
+			else
+				app_args[${dl_from}_dlurl]=""
+			fi
+		done
+	fi
+	if [ -z "${app_args[dl_from]-}" ]; then abort "ERROR: no 'dlurl' option was set for '$table_name'. (${DL_SRCS[*]})"; fi
+	
+	
 	if [ -z "$table_name" ]; then continue; fi
 	t=$(toml_get_table "$table_name")
 	enabled=$(toml_get "$t" enabled) || enabled=true
